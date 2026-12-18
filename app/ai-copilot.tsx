@@ -156,6 +156,7 @@ export default function AiCopilotScreen() {
   const chatScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const [tab, setTab] = useState<'chat' | 'analyze' | 'tools'>('chat');
+  const [contextLoading, setContextLoading] = useState(true);
   const [tools, setTools] = useState<any[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -239,42 +240,50 @@ export default function AiCopilotScreen() {
   }, [leads, pickerSearch]);
 
   const loadContext = useCallback(async () => {
-    if (!user) return;
-    const [toolRes, custRes, leadRes, fuRes, callRes, usrRes] = await Promise.all([
-      getAiTools().catch(() => ({ tools: [] })),
-      getCustomers({ limit: 40 }, true).catch(() => ({ customers: [] })),
-      getLeads({ limit: 40 }, true).catch(() => ({ leads: [] })),
-      getTodayFollowUps({ limit: 25 }, true).catch(() => ({ followUps: [] })),
-      getCalls({ limit: 25 }, true).catch(() => ({ calls: [] })),
-      admin ? getUsers({}, true).catch(() => ({ users: [] })) : Promise.resolve({ users: [] }),
-    ]);
-
-    setTools(toolRes?.tools || []);
-    const fetchedCustomers = custRes?.customers || [];
-    const fetchedLeads = leadRes?.leads || [];
-    const fetchedUsers = usrRes?.users || [];
-
-    setCustomers(fetchedCustomers);
-    setLeads(fetchedLeads);
-    setTodayFollowUps(fuRes?.followUps || []);
-    setRecentCalls(callRes?.calls || []);
-    setUsersList(fetchedUsers);
-
-    const firstCust =
-      fetchedCustomers[0] ||
-      (typeof fetchedLeads[0]?.customerId === 'object' ? fetchedLeads[0].customerId : undefined);
-    if (firstCust?._id) {
-      setParamCustomerId((prev) => prev || firstCust._id);
-      setParamRecipientName((prev) => prev || firstCust.name || '');
+    if (!user) {
+      setContextLoading(false);
+      return;
     }
-    if (fetchedLeads[0]?._id) {
-      setParamLeadId((prev) => prev || fetchedLeads[0]._id);
-    }
-    if (fetchedUsers.length >= 1) {
-      const uid0 = fetchedUsers[0]._id || fetchedUsers[0].id || '';
-      const uid1 = fetchedUsers[1]?._id || fetchedUsers[1]?.id || uid0;
-      setParamFromUserId((prev) => prev || uid0);
-      setParamToUserId((prev) => prev || uid1);
+    setContextLoading(true);
+    try {
+      const [toolRes, custRes, leadRes, fuRes, callRes, usrRes] = await Promise.all([
+        getAiTools().catch(() => ({ tools: [] })),
+        getCustomers({ limit: 40 }, true).catch(() => ({ customers: [] })),
+        getLeads({ limit: 40 }, true).catch(() => ({ leads: [] })),
+        getTodayFollowUps({ limit: 25 }, true).catch(() => ({ followUps: [] })),
+        getCalls({ limit: 25 }, true).catch(() => ({ calls: [] })),
+        admin ? getUsers({}, true).catch(() => ({ users: [] })) : Promise.resolve({ users: [] }),
+      ]);
+
+      setTools(toolRes?.tools || []);
+      const fetchedCustomers = custRes?.customers || [];
+      const fetchedLeads = leadRes?.leads || [];
+      const fetchedUsers = usrRes?.users || [];
+
+      setCustomers(fetchedCustomers);
+      setLeads(fetchedLeads);
+      setTodayFollowUps(fuRes?.followUps || []);
+      setRecentCalls(callRes?.calls || []);
+      setUsersList(fetchedUsers);
+
+      const firstCust =
+        fetchedCustomers[0] ||
+        (typeof fetchedLeads[0]?.customerId === 'object' ? fetchedLeads[0].customerId : undefined);
+      if (firstCust?._id) {
+        setParamCustomerId((prev) => prev || firstCust._id);
+        setParamRecipientName((prev) => prev || firstCust.name || '');
+      }
+      if (fetchedLeads[0]?._id) {
+        setParamLeadId((prev) => prev || fetchedLeads[0]._id);
+      }
+      if (fetchedUsers.length >= 1) {
+        const uid0 = fetchedUsers[0]._id || fetchedUsers[0].id || '';
+        const uid1 = fetchedUsers[1]?._id || fetchedUsers[1]?.id || uid0;
+        setParamFromUserId((prev) => prev || uid0);
+        setParamToUserId((prev) => prev || uid1);
+      }
+    } finally {
+      setContextLoading(false);
     }
   }, [user, admin]);
 
@@ -954,7 +963,9 @@ export default function AiCopilotScreen() {
       <View style={styles.top}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <Text style={{ color: theme.textSubtle, fontSize: 11, fontWeight: '700' }}>
-            {selectableCustomers.length} Leads • {leads.length} Pipeline • {todayFollowUps.length} Follow-Ups Today
+            {contextLoading
+              ? 'Syncing CRM context...'
+              : `${selectableCustomers.length} Leads • ${leads.length} Pipeline • ${todayFollowUps.length} Follow-Ups Today`}
           </Text>
           {tab === 'chat' && messages.length > 1 ? (
             <Pressable
@@ -970,7 +981,7 @@ export default function AiCopilotScreen() {
           options={[
             { value: 'chat', label: 'AI Copilot' },
             { value: 'analyze', label: 'Document Analyzer' },
-            { value: 'tools', label: `Tools (${tools.length})` },
+            { value: 'tools', label: `Tools (${contextLoading ? '...' : tools.length})` },
           ]}
           selected={tab}
           onSelect={(v) => setTab(v as any)}

@@ -186,32 +186,8 @@ export default function LeadsScreen() {
               </Text>
             </Pressable>
           ) : null}
-          <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
-        <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+        </View>
+      </View>
 
       {loading ? (
         <LoadingState message="Loading pipeline..." />
@@ -271,33 +247,9 @@ export default function LeadsScreen() {
                       {customer?.mobile || 'No phone'}
                       {customer?.company ? ` • ${customer.company}` : ''}
                     </Text>
-                    <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+                  </View>
                   <StatusBadge status={item.status} />
-                  <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+                </View>
 
                 {lastEntry?.remark ? (
                   <Text style={[styles.remark, { color: theme.textMuted }]} numberOfLines={2}>
@@ -318,19 +270,7 @@ export default function LeadsScreen() {
                       Move Stage
                     </Text>
                   </Pressable>
-                  <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+                </View>
               </Card>
             );
           }}
@@ -352,19 +292,7 @@ export default function LeadsScreen() {
               <Pressable onPress={() => setEditingLead(null)}>
                 <Ionicons name="close" size={22} color={theme.textMuted} />
               </Pressable>
-              <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+            </View>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
               <View style={styles.stageWrap}>
                 {LEAD_STATUSES.map((st) => {
@@ -393,19 +321,7 @@ export default function LeadsScreen() {
                     </Pressable>
                   );
                 })}
-                <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+              </View>
 
               <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }}>
                 Update Remark
@@ -429,32 +345,8 @@ export default function LeadsScreen() {
                 onPress={saveStage}
               />
             </ScrollView>
-            <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
-          <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+          </View>
+        </View>
       </Modal>
 
       <Modal visible={showImport} transparent animationType="slide" onRequestClose={() => setShowImport(false)}>
@@ -465,19 +357,7 @@ export default function LeadsScreen() {
               <Pressable onPress={() => setShowImport(false)}>
                 <Ionicons name="close" size={22} color={theme.textMuted} />
               </Pressable>
-              <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+            </View>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 10 }}>
               <Text style={{ color: theme.textSubtle, fontSize: 12 }}>
                 Format per line: Name, Mobile, Email, Company, City
@@ -506,33 +386,10 @@ export default function LeadsScreen() {
                 onPress={handleBulkImport}
               />
             </ScrollView>
-            <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
-          <Pressable
-        onPress={() => setShowAddLead(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="person-add" size={22} color="#ffffff" />
-      </Pressable>
-
-      <AddCustomerModal
-        visible={showAddLead}
-        onClose={() => setShowAddLead(false)}
-        onCreated={() => loadLeads(true)}
-      />
-    </View>
+          </View>
+        </View>
       </Modal>
+
       <Pressable
         onPress={() => setShowAddLead(true)}
         style={[styles.fab, { backgroundColor: theme.primary }]}

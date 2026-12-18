@@ -305,6 +305,11 @@ describe('Theme, Leads Copy, Secret Hygiene & Route Integrity', () => {
         /smart-crm-backend-[a-z0-9-]+\.onrender\.com/i,
         `Hardcoded Render URL found in ${path.relative(ROOT_DIR, file)}`
       );
+      const fabMatches = text.match(/styles\.fab\b/g) || [];
+      assert.ok(
+        fabMatches.length <= 2,
+        `Duplicate FAB instances detected (${fabMatches.length}) in ${path.relative(ROOT_DIR, file)}`
+      );
     }
   });
 });
