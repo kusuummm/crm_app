@@ -54,3 +54,7 @@ auth_info_baileys/
 # generated native folders
 /ios
 /android
+
+# editor & agent tooling folders
+.claude/
+.vscode/
