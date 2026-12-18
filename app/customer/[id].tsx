@@ -60,6 +60,7 @@ export default function CustomerDetailScreen() {
   const [savingNote, setSavingNote] = useState(false);
 
   const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -174,6 +175,7 @@ export default function CustomerDetailScreen() {
   const openEdit = () => {
     if (!customer) return;
     setEditName(customer.name || '');
+    setEditPhone(customer.mobile || customer.phone || '');
     setEditEmail(customer.email || '');
     setEditCompany(customer.company || '');
     setEditCity(customer.city || '');
@@ -190,6 +192,7 @@ export default function CustomerDetailScreen() {
     try {
       await updateCustomer(customer._id, {
         name: editName.trim(),
+        ...(editPhone.trim() ? { mobile: editPhone.trim(), phone: editPhone.trim() } : {}),
         email: editEmail.trim() || undefined,
         company: editCompany.trim(),
         city: editCity.trim(),
@@ -477,6 +480,14 @@ export default function CustomerDetailScreen() {
               onChangeText={setEditName}
               placeholder="Full Name *"
               placeholderTextColor={theme.textSubtle}
+              style={[styles.editField, { color: theme.text, backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}
+            />
+            <TextInput
+              value={editPhone}
+              onChangeText={setEditPhone}
+              placeholder="Mobile Number"
+              placeholderTextColor={theme.textSubtle}
+              keyboardType="phone-pad"
               style={[styles.editField, { color: theme.text, backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}
             />
             <TextInput

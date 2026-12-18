@@ -255,13 +255,15 @@ export default function WhatsAppCenterScreen() {
           keyExtractor={(i, idx) => i._id || i.name || String(idx)}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            <PrimaryButton
-              title="Create New Template"
-              icon="add-circle-outline"
-              variant="secondary"
-              onPress={() => setShowTplModal(true)}
-              style={{ marginBottom: 12 }}
-            />
+            admin ? (
+              <PrimaryButton
+                title="Create New Template"
+                icon="add-circle-outline"
+                variant="secondary"
+                onPress={() => setShowTplModal(true)}
+                style={{ marginBottom: 12 }}
+              />
+            ) : undefined
           }
           ListEmptyComponent={
             <EmptyState

@@ -52,6 +52,8 @@ export default function ContactsScreen() {
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
   const [loading, setLoading] = useState(true);
@@ -67,26 +69,36 @@ export default function ContactsScreen() {
   const [modalType, setModalType] = useState<'call' | 'wa' | 'email' | null>(null);
 
   const fetchContacts = useCallback(
-    async (force = false) => {
+    async (force = false, targetPage = 1) => {
       if (!user) {
         setLoading(false);
         setRefreshing(false);
+        setLoadingMore(false);
         return;
       }
+      if (targetPage > 1) setLoadingMore(true);
       try {
         const res = await getCustomers(
           {
             search: search.trim() || undefined,
             source: source || undefined,
+            page: targetPage,
             limit: 50,
           },
           force
         ).catch(() => null);
-        setCustomers(res?.customers || []);
+        const incoming = res?.customers || [];
+        setPage(targetPage);
+        setCustomers((prev) => {
+          if (targetPage === 1) return incoming;
+          const seen = new Set(prev.map((x) => x._id));
+          return [...prev, ...incoming.filter((x) => !seen.has(x._id))];
+        });
         setTotal(res?.total || 0);
       } finally {
         setLoading(false);
         setRefreshing(false);
+        setLoadingMore(false);
       }
     },
     [user, search, source]
@@ -223,6 +235,17 @@ export default function ContactsScreen() {
               actionTitle="Add Lead"
               onAction={() => setShowAdd(true)}
             />
+          }
+          ListFooterComponent={
+            customers.length > 0 && customers.length < total ? (
+              <PrimaryButton
+                title={`Load More (${customers.length}/${total})`}
+                variant="secondary"
+                loading={loadingMore}
+                onPress={() => fetchContacts(true, page + 1)}
+                style={{ marginTop: 8, marginBottom: 16 }}
+              />
+            ) : undefined
           }
           renderItem={({ item }) => {
             const checked = selectedIds.includes(item._id);

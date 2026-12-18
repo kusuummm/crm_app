@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getCalls } from '@/src/api/calls';
+import { getLeads } from '@/src/api/leads';
 import {
   getCallersProgressReport,
   getDailyFollowUpReport,
@@ -26,6 +27,7 @@ export default function ReportsScreen() {
 
   const [callStats, setCallStats] = useState({ total: 0, connected: 0, missed: 0, busy: 0 });
   const [conversionRows, setConversionRows] = useState<any[]>([]);
+  const [conversionMeta, setConversionMeta] = useState<{ total: number; converted: number; conversionRate: string } | null>(null);
   const [dailyRows, setDailyRows] = useState<any[]>([]);
   const [teamRows, setTeamRows] = useState<any[]>([]);
 
@@ -42,7 +44,27 @@ export default function ReportsScreen() {
           { limit: 200, ...(supervisor ? {} : { myCalls: 'true' }) },
           true
         ).catch(() => ({ calls: [] })),
-        getLeadConversionReport().catch(() => ({ rows: [] })),
+        admin
+          ? getLeads({ limit: 200 }, true)
+              .then((lr) => {
+                const list = lr?.leads || [];
+                const counts: Record<string, number> = {};
+                list.forEach((l) => {
+                  const st = l.status || 'new';
+                  counts[st] = (counts[st] || 0) + 1;
+                });
+                const total = lr?.total || list.length;
+                const converted = counts.converted || 0;
+                const rate = total > 0 ? `${((converted / total) * 100).toFixed(1)}%` : '0%';
+                return {
+                  total,
+                  converted,
+                  conversionRate: rate,
+                  breakdown: Object.entries(counts).map(([status, count]) => ({ status, count })),
+                };
+              })
+              .catch(() => ({ breakdown: [] }))
+          : getLeadConversionReport().catch(() => ({ breakdown: [], rows: [] })),
         getDailyFollowUpReport(today).catch(() => ({ rows: [] })),
       ]);
 
@@ -53,7 +75,16 @@ export default function ReportsScreen() {
         missed: allCalls.filter((c) => c.status === 'missed').length,
         busy: allCalls.filter((c) => c.status === 'busy' || c.status === 'not-answered').length,
       });
-      setConversionRows(convRes?.rows || []);
+      setConversionRows(convRes?.breakdown || (convRes as any)?.rows || []);
+      if (convRes && 'conversionRate' in convRes && convRes.conversionRate !== undefined) {
+        setConversionMeta({
+          total: Number((convRes as any).total ?? 0),
+          converted: Number((convRes as any).converted ?? 0),
+          conversionRate: String((convRes as any).conversionRate || '0%'),
+        });
+      } else {
+        setConversionMeta(null);
+      }
       setDailyRows(dailyRes?.rows || []);
 
       if (admin) {
@@ -117,6 +148,16 @@ export default function ReportsScreen() {
       {tab === 'conversion' ? (
         <View style={{ marginTop: 12, gap: 8 }}>
           <SectionHeader title="Pipeline Stage Breakdown" />
+          {conversionMeta ? (
+            <Card style={styles.rowCard}>
+              <Text style={{ color: theme.textMuted, fontSize: 13, fontWeight: '700' }}>
+                Converted {conversionMeta.converted} / {conversionMeta.total} Leads
+              </Text>
+              <Text style={{ color: '#059669', fontSize: 16, fontWeight: '800' }}>
+                {conversionMeta.conversionRate}
+              </Text>
+            </Card>
+          ) : null}
           {conversionRows.length === 0 ? (
             <Card><Text style={{ color: theme.textSubtle }}>No conversion rows available.</Text></Card>
           ) : (
@@ -178,6 +219,8 @@ export default function ReportsScreen() {
                 <Text style={{ color: theme.textSubtle, fontSize: 12 }}>
                   {row.totalCalls !== undefined
                     ? `Calls: ${row.totalCalls} • Connected: ${row.connectedCalls ?? 0} • Leads: ${row.leadsUpdated ?? 0}`
+                    : row.callsMade !== undefined || row.customersHandled !== undefined
+                    ? `Calls: ${row.callsMade ?? 0} • Leads: ${row.customersHandled ?? 0} • Converted: ${row.leadsConverted ?? 0} • Follow-Ups: ${row.followUpsCompleted ?? 0}`
                     : `${row.date || ''} • ${row.status || ''} • ${row.remarks || ''}`}
                 </Text>
               </Card>

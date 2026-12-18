@@ -174,7 +174,16 @@ export const getMonthlyReport = (year?: number, month?: number) =>
   });
 
 export const getLeadConversionReport = () =>
-  cachedGet<{ success: boolean; count?: number; rows: any[]; summary?: any }>('/reports/lead-conversion', {
+  cachedGet<{
+    success: boolean;
+    count?: number;
+    total?: number;
+    converted?: number;
+    conversionRate?: string;
+    breakdown?: any[];
+    rows?: any[];
+    summary?: any;
+  }>('/reports/lead-conversion', {
     params: { format: 'json' },
     skipCache: true,
   });

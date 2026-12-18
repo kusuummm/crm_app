@@ -17,10 +17,12 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useAppTheme } from '@/src/context/ThemeContext';
 import { NoteItem } from '@/src/types/crm';
 import { showAlert, showConfirm } from '@/src/utils/notify';
+import { isManagerOrAbove } from '@/src/utils/permissions';
 
 export default function NotesScreen() {
   const { user } = useAuth();
   const { theme } = useAppTheme();
+  const supervisor = isManagerOrAbove(user);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -38,13 +40,16 @@ export default function NotesScreen() {
       return;
     }
     try {
-      const res = await getNotes({ limit: 50 }, true);
+      const res = await getNotes(
+        { limit: 50, ...(supervisor ? {} : { myOnly: 'true' }) },
+        true
+      );
       setNotes(res?.notes || []);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [user]);
+  }, [user, supervisor]);
 
   useEffect(() => {
     load();

@@ -27,12 +27,13 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useAppTheme } from '@/src/context/ThemeContext';
 import { BroadcastCampaign } from '@/src/types/crm';
 import { showAlert } from '@/src/utils/notify';
-import { isManagerOrAbove } from '@/src/utils/permissions';
+import { isAdminOrOwner, isManagerOrAbove } from '@/src/utils/permissions';
 
 export default function BroadcastScreen() {
   const { user } = useAuth();
   const { theme } = useAppTheme();
   const allowed = isManagerOrAbove(user);
+  const canPublish = isAdminOrOwner(user);
   const [campaigns, setCampaigns] = useState<BroadcastCampaign[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [channel, setChannel] = useState('all');
@@ -67,7 +68,7 @@ export default function BroadcastScreen() {
   }, [load]);
 
   const handleLaunch = async () => {
-    if (!allowed) return;
+    if (!canPublish) return;
     if (!name.trim()) {
       showAlert('Required', 'Campaign title is required.');
       return;
@@ -144,8 +145,8 @@ export default function BroadcastScreen() {
               icon="radio-outline"
               title="No broadcast campaigns"
               subtitle="Launch a WhatsApp or Email campaign to engage multiple leads."
-              actionTitle="Launch Broadcast"
-              onAction={() => setShowCreate(true)}
+              actionTitle={canPublish ? 'Launch Broadcast' : undefined}
+              onAction={canPublish ? () => setShowCreate(true) : undefined}
             />
           }
           renderItem={({ item }) => (
@@ -164,7 +165,7 @@ export default function BroadcastScreen() {
                   {item.messagePreview}
                 </Text>
               ) : null}
-              {item._id ? (
+              {canPublish && item._id ? (
                 <Pressable
                   onPress={async () => {
                     try {
@@ -186,12 +187,14 @@ export default function BroadcastScreen() {
         />
       )}
 
-      <Pressable
-        onPress={() => setShowCreate(true)}
-        style={[styles.fab, { backgroundColor: theme.primary }]}
-      >
-        <Ionicons name="add" size={26} color="#ffffff" />
-      </Pressable>
+      {canPublish ? (
+        <Pressable
+          onPress={() => setShowCreate(true)}
+          style={[styles.fab, { backgroundColor: theme.primary }]}
+        >
+          <Ionicons name="add" size={26} color="#ffffff" />
+        </Pressable>
+      ) : null}
 
       <Modal visible={showCreate} transparent animationType="slide" onRequestClose={() => setShowCreate(false)}>
         <View style={styles.backdrop}>
