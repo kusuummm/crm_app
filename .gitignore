@@ -30,8 +30,23 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (never commit credentials)
+.env
+.env.*
+*.env
+!.env.example
+*.env.local
 .env*.local
+
+# certificates & private credentials
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+credentials.json
+client_secret*.json
+auth_info_baileys/
 
 # typescript
 *.tsbuildinfo
