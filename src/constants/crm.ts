@@ -1,4 +1,4 @@
-import { LeadStatus } from '@/src/types/crm';
+import type { LeadStatus } from '@/src/types/crm';
 
 export const PRODUCTION_API_URL = (
   process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api'

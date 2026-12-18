@@ -1,4 +1,4 @@
-import { LeadAccessPermissions, User } from '@/src/types/crm';
+import type { LeadAccessPermissions, User } from '@/src/types/crm';
 
 export type LeadAccessFlag = keyof LeadAccessPermissions;
 
